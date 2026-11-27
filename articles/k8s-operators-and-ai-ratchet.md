@@ -11,8 +11,6 @@ tags: ["kubernetes", "operators", "cloud-native", "aws", "cdk", "software-engine
 
 ### How Cloud-Native Hype Replaced Architecture with Infinite Loops — and Why AI Is Pouring Concrete Over the Grave
 
-![A deranged robot foreman yanks a RECONCILE lever on a giant 24x7 clockwork machine surrounding a shelf that already holds four static objects — a link chain, log book, policy scroll and filter funnel — while a half-drained LEASE hourglass, an etcd hamster wheel and a pile of "WHO MADE ME?" tags crowd the background; in the corner one calm figure in a cardigan has already drawn the simple three-box answer](/images/k8s-operators-and-ai-ratchet.jpeg)
-
 *An edge team needed two static, account-level telemetry features per cloud account: one cross-account observability link, and a three-object WAF logging pipeline (a log group, a CloudWatch Logs resource policy, and a subscription filter). None of these four AWS objects scales with traffic. None of them changes per tenant. Zero packets of customer traffic and zero log records ever pass through Kubernetes. Yet both features ended up as 24x7 infinite `for` loops inside leader-elected Kubernetes `Deployment` pods — where correctness suddenly depends on `replicaCount`, omitted Go interfaces, unfenced `etcd` leases, and tag-based state recovery.*
 
 *This is not a story about one team's code; every line was clean, reviewed, and locally rational. It is a forensic diagnosis of a ten-year industry tragedy: how fifty years of software engineering discipline — information hiding, static types, state machines, and build-time DAGs — got buried alive when a cluster **Ops** tool was crowned the universal **Software Development Engineering (SDE)** platform. And it is a warning about why AI coding agents are now pouring concrete over the grave.*
@@ -20,6 +18,8 @@ tags: ["kubernetes", "operators", "cloud-native", "aws", "cdk", "software-engine
 ---
 
 ## 1. The Premise Anomaly: A 100% Cloud-Native System with a Container Scheduler in Front of It
+
+![A deranged robot foreman yanks a RECONCILE lever on a giant 24x7 clockwork machine surrounding a shelf that already holds four static objects — a link chain, log book, policy scroll and filter funnel — while a half-drained LEASE hourglass, an etcd hamster wheel and a pile of "WHO MADE ME?" tags crowd the background; in the corner one calm figure in a cardigan has already drawn the simple three-box answer](/images/k8s-operators-and-ai-ratchet.jpeg)
 
 Look at a modern multi-tenant SaaS edge stack built on AWS:
 - **Traffic plane:** Route53 → CloudFront (Multi-Tenant Distributions `[MTD]` + Distribution Tenants) + WAFv2 + ACM certificates.
@@ -137,6 +137,8 @@ Read that last bullet plainly. **AWS already holds the unbroken source of truth.
 ---
 
 ## 5. The Deeper Disease: Forcing an Ops Tool to Do SDE Buried Fifty Years of Discipline
+
+![A tiny household thermostat wearing an oversized crown labelled "OPS" with an arrow to "SDE" sits on a throne of shipping containers while two terrified engineers kneel holding blueprints and beg it to design software. Behind them a conveyor carries fifty years of historical blueprints — encapsulation, sum types, rollback, DAG — into a shredder labelled RECONCILE() that spews YAML confetti, while a giant one-way ratchet wrench marked IAM, CONFIG, IDENTITY and COST clicks one notch deeper into a pit. A cheerful robot pours wet concrete labelled GREEN CI onto a slab stamped PASSING REVIEW, thumbs up, clipboard of checkmarks in hand. In the corner one calm figure has drawn a two-box diagram — account baseline, tenant lifecycle, no cluster anywhere](/images/k8s-operators-and-ai-ratchet-deeper-disease.jpeg)
 
 Why do all of these pathologies keep showing up across completely different companies, teams, and cloud providers?
 
