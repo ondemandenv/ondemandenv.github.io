@@ -25,3 +25,4 @@ pnpm-debug.log*
 # local agent workspace artifacts & opencode config (not for the published site)
 _claude_out_arts/
 opencode.json
+.opencode/
