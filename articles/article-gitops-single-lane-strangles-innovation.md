@@ -18,6 +18,8 @@ To validate an infrastructure change before merging, an engineer claims a `:lock
 
 Nobody voted to outlaw innovation. The pipeline priced it out of existence. Its technical root sits in four words the cloud-native industry has spent a decade refusing to admit — **YAML is not code** — and in the AI era, dropping frontier coding models onto that `Concurrency = 1` bottleneck has ignited an automated **zero-sum war of attrition**, burning intelligence and compute on both sides of the table just to keep a broken architecture on life support.
 
+![Overview: Kubernetes falling as a container-native robot, a single-lane GitOps highway with the promotion train derailed by a stage alert, a shared dev-env lock, feature-flag scaffolding and the Knight Capital landmine](/images/overview-img.png)
+
 ---
 
 ## 1. The Root Theorem: YAML Is Serialized Data, Not Code — So `Branch-as-Environment` Dies
@@ -128,12 +130,16 @@ The failure sits at the top of the technical ladder: **at the CTO, VP of Enginee
 
 CTOs and PEs hold **one fiduciary duty**: first-principles architectural judgment and complexity subtraction — questioning industry hype, drawing clean parameterized boundaries, and deleting accidental layers so engineering can move fast. When technical leadership fails through **architectural incompetence and inaction**, it constructs what Hannah Arendt, in *On Violence* (1970), called **"rule by Nobody"** — an intricate bureaucracy *"in which no men... can be held responsible, since there is no one left who could even be asked to answer for what is being done."*
 
+![Leadership Hill: the herd following the "Best Practice" crier into the YAML abyss, while three engineers outside the labyrinth ask why nobody used f(envId)](/images/tech-lead-ship.png)
+
 Worse, once installed, that accidental complexity **breeds a muddy-water ecosystem (*fishing in troubled waters*) that feeds on the mess**:
 
 - **Abdication disguised as "Unified Standards."** Designing a modular platform (`f(envId) → isolated stack` + clean edge routing) demands genuine SDE mastery. Pasting a CNCF keynote diagram onto an all-hands slide (*"Trunk-Based + Flux/Argo + Overlays + Flags — just like Google!"*) requires **zero original judgment**, while ignoring that Google built Borg and Piper for a 50,000-engineer monorepo problem a 100-engineer org does not have. Enforcing that cargo cult as a mandatory standard strips teams of any escape hatch.
 - **Inaction shielded by asymmetric blame ("Nobody ever got fired for choosing GitOps").** Backing a lean, first-principles CDK architecture carries personal accountability. Letting a CNCF-blessed GitOps train take three weeks and six repositories to ship a 20-line change carries **zero personal blame** — *"enterprise delivery is just hard."* Meanwhile, killed innovation leaves zero trace on any executive dashboard.
 - **Muddy water destroys signal-to-noise — and rewards complexity rent-seekers.** In a crystal-clear system (`200` lines of typed code, `<2`-minute isolated branch deploy, single-owner invariants), **competence is naked**: either your design solved a real problem cleanly, or it didn't. In a multi-repo YAML GitOps and custom-operator swamp, accidental friction manufactures endless **fake heroics**: staying up until 2 a.m. to untangle a five-repo GitOps deadlock *that the platform itself created*, or writing a 25-page RFC and chairing six cross-team syncs to thread one flag across four controllers for what should have been 30 lines of typed code.
 - **Perverse selection.** Once the water is muddy enough, leadership that cannot tell essential engineering from self-inflicted friction **promotes the loudest complexity brokers into new Staff and Principal seats**. High-agency builders who point out *"this six-repo dance shouldn't exist; delete the middleman"* are labeled *"not aligned with platform standards"* and pushed out. Those who rise owe their authority to the labyrinth — and fiercely defend the complexity that justifies their titles.
+
+![The Unified Standard: lock-step YAML overlay workers on an industrial pipeline, "Consent Is Mandatory" and "No Deviant Code" banners, complexity brokers on a podium, and anyone with a different idea dragged off for not being aligned](/images/unified-standard.png)
 
 ---
 
@@ -160,6 +166,8 @@ When a single-lane YAML and multi-operator bureaucracy grew grotesque enough, hu
 - **On the governance and review side,** complexity brokers and gatekeepers use AI to generate 25-page design docs, sprawling YAML overlays, and fifteen plausible-sounding subjective PR nitpicks in minutes — expanding bureaucratic surface area at near-zero personal effort.
 - **On the delivery side,** pragmatic engineers use AI coding agents as body armor — grinding out 500-line defensive operator shims, diplomatic review replies, rebase conflict fixes, and 20-file `if cfg.EnableLedgerV2` flags just to survive those gates without burning out.
 - **Net system throughput remains `Concurrency = 1`.** By Amdahl's Law, multiplying coding speed by `10×` in front of a single shared `dev` environment and a single-file stage train yields **zero end-to-end speedup** — only longer queues, denser flag rot, and millions of frontier GPU tokens canceling each other out to push a 30-line change down a one-lane pipe.
+
+![Two AI cannons firing tokens at each other across a single-lane main branch: design docs and nitpicks on one side, defensive shims and rebase fixes on the other, while engineers fight over the dev lock below the CODEOWNERS gate](/images/single-lane-ai-fight.png)
 
 That is the tragedy of enterprise engineering in the AI era. Frontier human judgment plus frontier AI compute — enough leverage to build a clean, parameterized cloud system in an afternoon — is instead burned in trench warfare, subsidizing an obsolete architecture into a perpetual-motion machine.
 
