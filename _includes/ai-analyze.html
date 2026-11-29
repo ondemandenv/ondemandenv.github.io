@@ -1,0 +1,611 @@
+{% comment %}
+  "Analyze with AI" floating action for article pages.
+
+  WHAT: one button, one provider table, three behaviours.
+  WHY:  each AI site exposes a different (undocumented) URL contract. A single
+        `?q=` switch breaks silently — ChatGPT/Gemini menu entries existed for
+        months while doing nothing, and Phind died with the site still linking it.
+  HOW:  AI_PROVIDERS below is the only place to edit. `mode` decides behaviour:
+          prefill   — the site reads the prompt from the URL
+          copy      — no URL contract: copy the prompt, then open the site
+          copy-only — copy the prompt, do not navigate
+        Clipboard failure (insecure origin, permissions) falls back to a modal
+        with the prompt pre-selected.
+
+  Provider status (checked 2026-11-29):
+    chatgpt.com/?q=       prefill — works (some clients auto-submit)
+    claude.ai/new?q=      prefill — works
+    perplexity.ai/?q=     prefill — works, 302s to /search/new?q=
+    gemini.google.com     NO native prompt URL; extensions exist only to fake it
+    chat.deepseek.com     NO native prompt URL
+    phind.com             shut down 2026-01-16 — do not re-add
+{% endcomment %}
+
+<div class="ai-fab" id="ai-analysis-btn" data-ai-root>
+    <button type="button" class="ai-fab__trigger" id="ai-trigger"
+            aria-haspopup="true" aria-expanded="false" aria-controls="ai-options-dropdown"
+            title="Analyze this article with AI">
+        <span class="ai-btn-icon" aria-hidden="true">🤖</span>
+        <span class="ai-btn-text">Analyze with AI</span>
+        <span class="ai-btn-caret" aria-hidden="true">▾</span>
+    </button>
+
+    <div class="ai-options-dropdown" id="ai-options-dropdown" role="menu"
+         aria-label="Choose an AI assistant">
+        <!-- items are rendered from AI_PROVIDERS so markup and behaviour cannot drift -->
+    </div>
+</div>
+
+<div class="ai-toast" id="ai-toast" role="status" aria-live="polite"></div>
+
+<div class="ai-modal" id="ai-modal" hidden>
+    <div class="ai-modal__card" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+        <h4 id="ai-modal-title">Copy the prompt</h4>
+        <p>Your browser blocked clipboard access. Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>C</kbd>,
+            then paste it into the assistant.</p>
+        <textarea id="ai-modal-text" readonly rows="10" spellcheck="false"></textarea>
+        <div class="ai-modal__actions">
+            <button type="button" class="ai-modal__close" id="ai-modal-close">Close</button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* --- Trigger ------------------------------------------------------------- */
+.ai-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    opacity: 0;
+    transform: translateY(100px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.ai-fab.is-ready {
+    opacity: 0.9;
+    transform: translateY(0);
+}
+
+.ai-fab.is-hidden {
+    opacity: 0;
+    transform: translateY(100px);
+    pointer-events: none;
+}
+
+.ai-fab__trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--primary-color), #4f46e5);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ai-fab__trigger:hover,
+.ai-fab__trigger[aria-expanded="true"] {
+    background: linear-gradient(135deg, #0451a5, #4338ca);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    transform: translateY(-2px);
+}
+
+.ai-fab__trigger:focus-visible {
+    outline: 3px solid #ffbf47;
+    outline-offset: 2px;
+}
+
+.ai-btn-icon {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.ai-btn-text {
+    white-space: nowrap;
+}
+
+.ai-btn-caret {
+    font-size: 11px;
+    opacity: 0.75;
+    transition: transform 0.2s ease;
+}
+
+.ai-fab__trigger[aria-expanded="true"] .ai-btn-caret {
+    transform: rotate(180deg);
+}
+
+/* --- Dropdown ------------------------------------------------------------ */
+.ai-options-dropdown {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    right: 0;
+    min-width: 220px;
+    padding: 6px 0;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px) scale(0.98);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+}
+
+.ai-fab.is-open .ai-options-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.ai-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    background: none;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ai-option:hover,
+.ai-option:focus-visible {
+    background-color: #f2f6fc;
+    outline: none;
+}
+
+.ai-logo {
+    font-size: 16px;
+    line-height: 1;
+    width: 18px;
+    text-align: center;
+}
+
+.ai-option__label {
+    flex: 1 1 auto;
+}
+
+.ai-option__hint {
+    font-size: 11px;
+    font-weight: 400;
+    color: #6a737d;
+    text-transform: lowercase;
+}
+
+.ai-sep {
+    margin: 6px 0;
+    border: none;
+    border-top: 1px solid var(--border-color);
+}
+
+/* --- Toast --------------------------------------------------------------- */
+.ai-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 96px;
+    transform: translate(-50%, 20px);
+    max-width: min(90vw, 420px);
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #24292e;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.4;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    z-index: 1200;
+}
+
+.ai-toast.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* --- Clipboard fallback modal ------------------------------------------- */
+.ai-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(24, 28, 32, 0.55);
+    z-index: 1300;
+}
+
+.ai-modal[hidden] {
+    display: none;
+}
+
+.ai-modal__card {
+    width: min(640px, 100%);
+    padding: 20px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.ai-modal__card h4 {
+    margin: 0 0 8px;
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
+.ai-modal__card p {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #444;
+}
+
+.ai-modal__card textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.ai-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.ai-modal__close {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary-color);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* --- Mobile -------------------------------------------------------------- */
+@media (max-width: 768px) {
+    .ai-fab {
+        right: 15px;
+        bottom: 15px;
+    }
+
+    .ai-fab__trigger {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+
+    .ai-btn-text {
+        display: none;
+    }
+
+    .ai-options-dropdown {
+        right: -4px;
+        min-width: 200px;
+    }
+
+    .ai-toast {
+        bottom: 84px;
+    }
+}
+</style>
+
+<script>
+(function () {
+    'use strict';
+
+    // The single source of truth for this feature. Add/remove an entry here.
+    var AI_PROVIDERS = [
+        {
+            id: 'chatgpt', label: 'ChatGPT', icon: '💬', mode: 'prefill', hint: 'prefill',
+            url: function (q) { return 'https://chatgpt.com/?q=' + q; }
+        },
+        {
+            id: 'claude', label: 'Claude', icon: '🧠', mode: 'prefill', hint: 'prefill',
+            url: function (q) { return 'https://claude.ai/new?q=' + q; }
+        },
+        {
+            id: 'perplexity', label: 'Perplexity', icon: '🔍', mode: 'prefill', hint: 'prefill',
+            url: function (q) { return 'https://www.perplexity.ai/search?q=' + q; }
+        },
+        {
+            id: 'gemini', label: 'Gemini', icon: '✨', mode: 'copy', hint: 'copy + paste',
+            url: function () { return 'https://gemini.google.com/app'; }
+        },
+        {
+            id: 'deepseek', label: 'DeepSeek', icon: '🐋', mode: 'copy', hint: 'copy + paste',
+            url: function () { return 'https://chat.deepseek.com/'; }
+        },
+        {
+            id: 'copy', label: 'Copy prompt only', icon: '📋', mode: 'copy-only', hint: 'no tab',
+            url: function () { return null; }
+        }
+    ];
+
+    var GITHUB_BLOB = 'https://github.com/ondemandenv/ondemandenv.github.io/blob/main';
+    var TOAST_MS = 4000;
+
+    function articleTitle() {
+        var h1 = document.querySelector('article h1') || document.querySelector('h1');
+        var text = h1 ? h1.textContent.trim() : '';
+        return text || document.title || 'this article';
+    }
+
+    // Permalinks are either /articles/<slug>/ or /articles/<slug>.html; the
+    // markdown source is always articles/<slug>.md (verified for nested series).
+    function markdownSourceUrl() {
+        var path = decodeURIComponent(window.location.pathname).replace(/\/+$/, '');
+        path = path.replace(/\.html?$/i, '');
+        return GITHUB_BLOB + path + '.md';
+    }
+
+    function articleUrl() {
+        return window.location.origin + window.location.pathname;
+    }
+
+    function buildPrompt() {
+        return [
+            'As a very senior software engineer/architect, think ultra hard and analyze this article on software engineering and distributed systems in depth.',
+            '',
+            'Title: ' + articleTitle(),
+            'Article: ' + articleUrl(),
+            'GitHub backup (use if the article URL is unreachable): ' + markdownSourceUrl(),
+            '',
+            'Confirm you can actually fetch the article from one of those URLs. If you cannot, say so and ask me to paste it — do not guess or summarize from the URL alone. Then provide:',
+            '',
+            '1. A concise summary of the key points, insights and takeaways.',
+            '2. Why this matters relative to current software engineering trends.',
+            '3. What is unique, original or novel about its ideas and perspectives.',
+            '',
+            'Is it credible — have you seen supporting material (org postmortems, engineering blogs, retros, practitioner discussions)? Is it logically sound?',
+            '',
+            'Conclude: what is the author\'s SDE level, and why?',
+            '',
+            'Then ask what I want next:',
+            '1) A non-technical explanation with analogies, in detail.',
+            '2) Similar/related documented cases, broken down in detail.',
+            '3) More articles from this author.'
+        ].join('\n');
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            // Report the real outcome: the caller falls back to the modal, which
+            // is honest, instead of claiming a copy that may not have happened.
+            return navigator.clipboard.writeText(text).then(function () {
+                return true;
+            }).catch(function () {
+                return false;
+            });
+        }
+        // No async clipboard (insecure origin): execCommand is the only option.
+        return Promise.resolve(legacyCopy(text));
+    }
+
+    function legacyCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try {
+            ok = document.execCommand('copy');
+        } catch (err) {
+            ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+    }
+
+    function init() {
+        var root = document.getElementById('ai-analysis-btn');
+        var trigger = document.getElementById('ai-trigger');
+        var menu = document.getElementById('ai-options-dropdown');
+        var toastEl = document.getElementById('ai-toast');
+        var modal = document.getElementById('ai-modal');
+        var modalText = document.getElementById('ai-modal-text');
+        var modalClose = document.getElementById('ai-modal-close');
+
+        if (!root || !trigger || !menu) {
+            return;
+        }
+
+        var toastTimer = null;
+
+        function toast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.add('is-visible');
+            window.clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(function () {
+                toastEl.classList.remove('is-visible');
+            }, TOAST_MS);
+        }
+
+        function showPromptModal(prompt) {
+            modalText.value = prompt;
+            modal.hidden = false;
+            modalText.focus();
+            modalText.select();
+        }
+
+        function closeMenu() {
+            root.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function openMenu() {
+            root.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+        }
+
+        function run(provider) {
+            var prompt = buildPrompt();
+            var encoded = encodeURIComponent(prompt);
+
+            if (provider.mode === 'copy-only') {
+                copyText(prompt).then(function (ok) {
+                    if (ok) {
+                        toast('Prompt copied to the clipboard.');
+                    } else {
+                        showPromptModal(prompt);
+                    }
+                });
+                return;
+            }
+
+            if (provider.mode === 'prefill') {
+                window.open(provider.url(encoded), '_blank', 'noopener,noreferrer');
+                return;
+            }
+
+            // mode === 'copy': start the copy, then open the tab in the same task
+            // so the popup is not blocked by the browser.
+            var pending = copyText(prompt);
+            window.open(provider.url(), '_blank', 'noopener,noreferrer');
+            pending.then(function (ok) {
+                if (ok) {
+                    toast('Prompt copied — paste it into ' + provider.label + ' (Ctrl/Cmd+V).');
+                } else {
+                    showPromptModal(prompt);
+                }
+            });
+        }
+
+        // Render the menu from AI_PROVIDERS.
+        var previousMode = null;
+        AI_PROVIDERS.forEach(function (provider) {
+            if (previousMode && provider.mode !== previousMode) {
+                var sep = document.createElement('hr');
+                sep.className = 'ai-sep';
+                sep.setAttribute('role', 'separator');
+                menu.appendChild(sep);
+            }
+            previousMode = provider.mode;
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ai-option';
+            btn.setAttribute('role', 'menuitem');
+            btn.setAttribute('data-provider', provider.id);
+
+            var icon = document.createElement('span');
+            icon.className = 'ai-logo';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = provider.icon;
+
+            var label = document.createElement('span');
+            label.className = 'ai-option__label';
+            label.textContent = provider.label;
+
+            var hint = document.createElement('span');
+            hint.className = 'ai-option__hint';
+            hint.textContent = provider.hint;
+
+            btn.appendChild(icon);
+            btn.appendChild(label);
+            btn.appendChild(hint);
+            btn.addEventListener('click', function () {
+                closeMenu();
+                run(provider);
+            });
+            menu.appendChild(btn);
+        });
+
+        trigger.addEventListener('click', function (event) {
+            event.stopPropagation();
+            if (root.classList.contains('is-open')) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!root.contains(event.target)) {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeMenu();
+                if (!modal.hidden) {
+                    modal.hidden = true;
+                }
+            }
+        });
+
+        modalClose.addEventListener('click', function () {
+            modal.hidden = true;
+        });
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                modal.hidden = true;
+            }
+        });
+
+        // Entrance + hide near the footer so the button does not cover it.
+        window.setTimeout(function () {
+            root.classList.add('is-ready');
+        }, 800);
+
+        var ticking = false;
+        window.addEventListener('scroll', function () {
+            if (ticking) {
+                return;
+            }
+            ticking = true;
+            window.requestAnimationFrame(function () {
+                var scrolled = window.scrollY + window.innerHeight;
+                var total = document.documentElement.scrollHeight;
+                root.classList.toggle('is-hidden', scrolled / total > 0.9);
+                ticking = false;
+            });
+        });
+
+        // Debug handle: `odmdAIAnalyze.open('gemini')` from the console.
+        window.odmdAIAnalyze = {
+            providers: AI_PROVIDERS,
+            buildPrompt: buildPrompt,
+            open: function (id) {
+                var provider = AI_PROVIDERS.filter(function (p) { return p.id === id; })[0];
+                if (provider) {
+                    run(provider);
+                } else {
+                    console.warn('Unknown AI provider:', id);
+                }
+            }
+        };
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>
