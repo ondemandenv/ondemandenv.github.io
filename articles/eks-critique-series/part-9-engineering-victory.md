@@ -77,7 +77,7 @@ ingress:
 
 Seems simple? Now imagine:
 - **50 microservices** with 90% identical YAML
-- **Nested conditionals** like `{{ if .Values.global.enableFeatureX }}` across 20 subcharts
+- **Nested conditionals** like `{% raw %}{{ if .Values.global.enableFeatureX }}{% endraw %}` across 20 subcharts
 - **A typo in `replcas: 3`** (instead of `replicas`) that silently deploys 1 pod
 
 **Real-World Pattern**: Enterprise Helm charts for critical payment systems can grow to **15,000+ lines of YAML**. A common failure mode: developers enabling autoscaling without proper metrics configuration, causing cluster resource exhaustion. **Multi-day debugging sessions** become necessary—with no tests, no types, and no safety net to prevent the initial misconfiguration.
@@ -149,6 +149,7 @@ While operations teams remain trapped in YAML templating hell, **software engine
 
 **Helm's approach**: A templating loop that generates YAML
 
+{% raw %}
 ```yaml
 # Helm: A loop that generates 3 Deployments
 {{- range .Values.services }}
@@ -164,6 +165,7 @@ spec:
         image: {{ .image }}  # Hope you never need to add a sidecar.
 {{- end }}
 ```
+{% endraw %}
 
 **CDK8s' approach**: A typed, reusable abstraction
 

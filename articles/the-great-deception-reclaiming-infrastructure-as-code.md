@@ -122,13 +122,13 @@ However, this design choice creates significant limitations for abstraction:
 
 In the Kubernetes ecosystem, Helm is the de facto package manager. However, its abstraction mechanism is not based on code composition but on string templating.[^42] A Helm chart is a collection of YAML files interspersed with Go
 
-text/template placeholders (e.g., {{.Values.replicaCount }}). The helm install command is a pre-processing step that performs a search-and-replace operation on these text files before sending the resulting YAML to the Kubernetes API.
+text/template placeholders (e.g., {% raw %}{{.Values.replicaCount }}{% endraw %}). The helm install command is a pre-processing step that performs a search-and-replace operation on these text files before sending the resulting YAML to the Kubernetes API.
 
 This approach is a crude form of abstraction with significant drawbacks:
 
 * **No Composition:** Helm charts do not compose in a programmatic sense. While one chart can depend on another, there is no way to create a new abstraction by combining and extending existing charts in code.
 * **Untyped and Unsafe:** The templating is purely text-based. There is no type checking, no validation, and no IDE support for understanding the relationship between values and the template. A simple typo in a value name results in an empty string being injected into the YAML, often leading to silent failures or difficult-to-debug validation errors from the Kubernetes API server.  
-* **Logic in Comments:** To handle conditional logic, Helm forces developers to embed programming constructs like if blocks and range loops inside YAML comments ({{- if.Values.ingress.enabled }}). This creates a hybrid language that is neither valid YAML nor valid Go, making it un-lintable, un-debuggable, and a maintenance nightmare.[^42] Helm is not code; it is a sophisticated  
+* **Logic in Comments:** To handle conditional logic, Helm forces developers to embed programming constructs like if blocks and range loops inside YAML comments ({% raw %}{{- if.Values.ingress.enabled }}{% endraw %}). This creates a hybrid language that is neither valid YAML nor valid Go, making it un-lintable, un-debuggable, and a maintenance nightmare.[^42] Helm is not code; it is a sophisticated  
   sed for the cloud-native era.
 
 #### **Kustomize (Data Patching)**
@@ -178,7 +178,7 @@ To crystallize this distinction, the following table provides a comparative anal
 | **Primary Metaphor** | A **document** or **file** to be managed (e.g., main.tf, deployment.yaml). | A **function** or **class** to be executed (e.g., new VpcComponent()). |
 | **Abstraction Mechanism** | **Templating & Parameterization** (Terraform Modules, Helm Charts). | **Composition & Encapsulation** (Pulumi Components, CDK Constructs). |
 | **Testing Capabilities** | Limited to external tools for linting and integration testing (e.g., Terratest). Unit testing is difficult or impossible. | Native unit and property-based testing using standard language frameworks (e.g., Jest, Pytest). |
-| **Handling of Logic** | Constrained logic via DSL constructs (count, for_each) or embedded in templates ({{- if }}). | Full expressive power of a general-purpose language (loops, conditionals, functions, classes, error handling). |
+| **Handling of Logic** | Constrained logic via DSL constructs (count, for_each) or embedded in templates ({% raw %}{{- if }}{% endraw %}). | Full expressive power of a general-purpose language (loops, conditionals, functions, classes, error handling). |
 | **Environment Management** | Relies on file duplication (folder anti-pattern) or limited mechanisms like Workspaces. | A single codebase generates all environments by passing different configuration objects to a factory function. |
 | **Target Mindset** | **Admin Mindset:** Focuses on defining and achieving a specific, static state for a known environment. | **SWE Mindset:** Focuses on building a dynamic, reusable system capable of generating any valid state. |
 

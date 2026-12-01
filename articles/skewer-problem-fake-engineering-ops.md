@@ -135,6 +135,7 @@ Engineering breaks down complex problems into **well-defined subproblems** with 
 Most "platform engineering" solutions are glorified automation scripts dressed up with engineering terminology:
 
 ### Helm: String Substitution Theater
+{% raw %}
 ```yaml
 # This is not engineering—it's templated configuration
 apiVersion: apps/v1
@@ -154,6 +155,7 @@ spec:
           value: "{{ .value }}"
         {{- end }}
 ```
+{% endraw %}
 
 **What this actually is**: String substitution with YAML syntax highlighting. No type safety, no compositional guarantees, no testable abstractions. Just text replacement with a configuration file.
 
