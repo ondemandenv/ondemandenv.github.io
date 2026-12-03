@@ -12,7 +12,7 @@ tags: ["abstraction", "static-types", "yaml", "iam", "finops", "platform-enginee
 
 **Why trivial questions take weeks of long-tail tedium, why fifteen engineers spend 3:00 AM hunting a one-letter typo, why an entire FinOps / X-Ops industry feeds on muddy water — and why AI is about to bankrupt the Taylorist human-wave assembly line**
 
-![The Enterprise App Bloat Bazaar Surrounding One Tiny Application](/images/cartoon-00-expo-floor-bloat-bazaar.jpg)
+![The Enterprise App Bloat Bazaar Surrounding One Tiny Application](/images/cartoon-00-expo-floor-bloat-bazaar-v2.jpg)
 
 Walk across any enterprise cloud or security conference expo floor and count the empires bolted around a basic web application: Internal Developer Portals (`IDP`), Software Asset Catalogs, Application Security Posture Management (`ASPM`), Cloud Infrastructure Entitlement Management (`CIEM`), `FinOps` Cost-Allocation Suites, `GitOps` Drift Controllers, `DevSecOps` Policy Gatekeepers, `AIOps` Correlators, Change-Advisory Boards (`CAB`), and Dedicated Platform "Glue" Teams.
 
@@ -37,7 +37,7 @@ How does an organization turn forty-millisecond compiler checks into a multi-mil
 
 ## 1. Exhibit A: "Where Is This Image (or Role) Used Across Our Repos?"
 
-![Unplugged Compiler Find References vs. Endless YAML Grep Archaeology](/images/cartoon-01-grep-archaeology-long-tail.jpg)
+![Unplugged Compiler Find References vs. Endless YAML Grep Archaeology](/images/cartoon-01-grep-archaeology-long-tail-v2.jpg)
 
 Start with the most elementary dependency question in software: **given one container image `order-worker:1.4.2` (or a vulnerable base image), which workloads actually run it?**
 
@@ -65,7 +65,7 @@ Ask the twin question about an **AWS IAM Role** — *"Where is `arn:aws:iam::111
 
 ## 2. Exhibit B: Why Least-Privilege IAM Takes Days to Create — and Weeks to Tighten
 
-![Five-Scroll IAM Bureaucracy and the Permanent Wildcard Guillotine](/images/cartoon-02-five-scroll-iam-wildcard-surrender.jpg)
+![Five-Scroll IAM Bureaucracy and the Permanent Wildcard Guillotine](/images/cartoon-02-five-scroll-iam-wildcard-surrender-v2.jpg)
 
 Take a second one-sentence requirement, equally basic:
 
@@ -93,7 +93,7 @@ Strip away the construct and the stack boundary, and watch what happens across s
 
 ## 3. Exhibit C: The Ultimate Farce — Fifteen Engineers on a 3:00 AM Bridge Hunting One Eyeball-Paired Typo
 
-![Fifteen Engineers at 3:15 AM Hunting One YAML Typo While the Static Compiler Sits Gagged](/images/cartoon-03-3am-fifteen-engineers-one-typo.jpg)
+![Fifteen Engineers at 3:15 AM Hunting One YAML Typo While the Static Compiler Sits Gagged](/images/cartoon-03-3am-fifteen-engineers-one-typo-v2.jpg)
 
 If Exhibits A and B look wasteful, Exhibit C is pure dark comedy.
 
@@ -124,7 +124,7 @@ And what happens at the post-mortem that afternoon? Almost never *"Put configura
 
 ## 4. The `1 → K` Divergence Multiplier: Why More Teams and More People Make Bloat Explode
 
-![The Enterprise Tower of Babel: One Simple Pattern Fractured into K Team Dialects](/images/cartoon-04-tower-of-babel-k-dialects.jpg)
+![The Enterprise Tower of Babel: One Simple Pattern Fractured into K Team Dialects](/images/cartoon-04-tower-of-babel-k-dialects-v2.jpg)
 
 Missing `Find References` and eyeball-paired typos on one service are bad enough. Now multiply them by what happens to **architectural patterns** as headcount grows.
 
@@ -149,7 +149,7 @@ Every cross-cutting task (*"Patch this CVE"*, *"Rotate credentials"*, *"Audit IA
 
 ## 5. Fishing in Muddy Water: How `FinOps`, `X-Ops`, and Hype Cycles Monetize the Mess for Headcount and Budget
 
-![Clear Water Holds No Fish vs. The Muddy-Water FinOps and X-Ops Fishing Tournament](/images/cartoon-05-muddy-water-finops-xops-anglers.jpg)
+![Clear Water Holds No Fish vs. The Muddy-Water FinOps and X-Ops Fishing Tournament](/images/cartoon-05-muddy-water-finops-xops-anglers-v2.jpg)
 
 Now ask the uncomfortable question that polite conference keynotes never touch:
 
@@ -192,7 +192,7 @@ Why does this pathology win inside corporations? Follow [Parkinson's Law](https:
 
 ## 6. The "Glamorous Big-Tech Engineer" Illusion: Pre-AI Bricklayers, Alignment Theater, and the Expulsion of Real Architects
 
-![Behind the Prestigious Big-Tech Facade: YAML Bricklayers and the Dead Sea Exit](/images/cartoon-06-glamorous-bricklayers-dead-sea.jpg)
+![Behind the Prestigious Big-Tech Facade: YAML Bricklayers and the Dead Sea Exit](/images/cartoon-06-glamorous-bricklayers-dead-sea-v2.jpg)
 
 This exposes the uncomfortable human secret behind many prestigious enterprise and Big-Tech badges.
 
@@ -233,7 +233,7 @@ And **learning the swamp never makes that residue faster**: in a genuinely compl
 
 ## 7. Charlie Chaplin's *Modern Times* in the Cloud: Industrial Assembly Lines, Monopoly Subsidies — and the Death of Human-Wave Software
 
-![Charlie Chaplin's Modern Times YAML Conveyor Belt Subsidized by Monopoly Margins vs. 5 Architects + Compiler + AI](/images/cartoon-07-modern-times-yaml-conveyor-vs-ai.jpg)
+![Charlie Chaplin's Modern Times YAML Conveyor Belt Subsidized by Monopoly Margins vs. 5 Architects + Compiler + AI](/images/cartoon-07-modern-times-yaml-conveyor-vs-ai-v2.jpg)
 
 Step all the way back and ask where this entire worldview — rigid procedures, micro-specialized stations, inspection gates, and single-purpose compliance tools — actually originated.
 
@@ -265,7 +265,7 @@ Even monopoly margins cannot subsidize human-wave warfare against a two-order-of
 
 ## 8. Deflating the Bloat: Retire the Conveyor Belt, Restore the Compiler
 
-![Pulling the Plug on the Muddy Swamp to Reveal 400 Lines of Clean Typed Code](/images/cartoon-08-pulling-the-plug-draining-the-swamp.jpg)
+![Pulling the Plug on the Muddy Swamp to Reveal 400 Lines of Clean Typed Code](/images/cartoon-08-pulling-the-plug-draining-the-swamp-v2.jpg)
 
 Surviving that transition does not require another process framework, another `*-Ops` department, or a bigger AI grep bot. It requires dismantling the human assembly line and putting Software Engineering back in charge:
 
