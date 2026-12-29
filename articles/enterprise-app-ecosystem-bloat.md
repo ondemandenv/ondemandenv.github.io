@@ -232,7 +232,7 @@ Why does this pathology win inside corporations? Follow [Parkinson's Law](https:
 
 ---
 
-## 6. The "Glamorous Big-Tech Engineer" Illusion: Pre-AI Bricklayers, Alignment Theater, and the Expulsion of Real Architects
+## 6. The "Glamorous Big-Tech Engineer" Illusion: Mutual Archaeology, Pillbox Heroics, and the Expulsion of Real Architects
 
 ![Behind the Prestigious Big-Tech Facade: YAML Bricklayers and the Dead Sea Exit](/images/cartoon-06-glamorous-bricklayers-dead-sea-v2.jpg)
 
@@ -246,6 +246,19 @@ Tally the net domain capability shipped across four quarters — often a minor e
 - Chasing `CODEOWNERS` approvals across five split repositories (IAM, Terraform, Helm, GitOps, catalog) to thread one ARN from left to right — followed by a 3:00 AM bridge when one file spelled `timeout` as `timout`.
 
 Engineers who passed whiteboard graph-theory interviews ended up employed as [David Graeber's *duct tapers* and *box tickers*](https://en.wikipedia.org/wiki/Bullshit_Jobs) — **human type-checkers and string-routers compensating for an unplugged compiler.**
+
+### Mutual Archaeology, Move-Countering, and the Propaganda of "Blocking the Machine Gun with Your Chest"
+
+Once `Years × Teams` of unabstracted layers accumulate (Exhibit D), day-to-day Software Development Engineer (`SDE`) work mutates into an exhausting game of **mutual archaeological excavation and tactical move-countering**:
+1. **Mutual archaeology:** Before touching twenty lines of code, an engineer spends days excavating five neighboring teams' git histories, stale Confluence pages, and old incident threads just to unearth *which* undocumented landmines (`text/plain` PNGs, silent Helm defaults, hidden regex shims, cross-origin WebView quirks) are buried under the floor.
+2. **Tactical move-countering:** Because deleting the root divergence across silos is politically off-limits, "senior skill" becomes inventing a clever defensive contortion — a surgical header bypass, a defensive retry wrapper, a compatibility shim — that parries Team A's quirk without triggering Team C's booby trap.
+3. **Glorifying the self-inflicted wound:** Then comes the most surreal ritual of all. In Slack channels, incident readouts, all-hands demos, and Staff promotion packets, **the organization celebrates this archaeological contortion as peak engineering mastery** — showering applause emojis and hero awards on *"deep 7-repo forensic investigation"* and *"surgical mitigation under fire."*
+
+Step back and recognize that script: **it is the exact propaganda logic of the Communist soldier blocking a machine-gun embrasure with his own chest** — Soviet icon [Alexander Matrosov](https://en.wikipedia.org/wiki/Alexander_Matrosov) in 1943 and Korean War icon [Huang Jiguang](https://en.wikipedia.org/wiki/Huang_Jiguang) in 1952.
+- Why did an infantryman have to plug a concrete machine-gun slit with his own ribcage in the first place? **Because high command failed at reconnaissance, armor, and artillery — marching unarmored foot soldiers straight into fixed machine-gun fire.**
+- In any sane engineering post-mortem, needing human flesh to stop bullets is **an indictment of the generals' architecture**.
+- In human-wave propaganda, **command incompetence is laundered into a moral triumph**: pin a medal on the martyred soldier, put his statue in the square, and condition every recruit to believe that hurling your nights, weekends, and cognitive lifespan onto an avoidable multi-repo landmine is the noblest proof of seniority!
+- Best of all for the generals: **once plugging machine guns with human chests becomes the official path to medals, leadership never has to buy artillery** (static compilers, shared typed constructs, sealed boundaries) — and anyone who asks *"Why didn't we shell that pillbox with a 50-line type check instead of feeding three engineers into it?"* can be shamed for "disrespecting the team's hard-won heroic delivery."
 
 ### Structural Deskilling: Zero Chance to Practice Multi-Layer Architecture
 The worst casualty of this conveyor belt is **the atrophy of engineering craft**.
